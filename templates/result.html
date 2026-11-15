@@ -1,91 +1,193 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analysis analysiss</title>
-</head>
-<body>
 
-    <h1>Text Analysis Results</h1>
+{% extends "base.html" %}
 
-    <h2>Analysis Information</h2>
+{% block title %}Analysis Results — Textly{% endblock %}
 
-    <table border="1" cellpadding="8">
-        <tbody>
-            <tr>
-                <th>Analysis ID</th>
-                <td>{{ analysis.id }}</td>
-            </tr>
+{% block content %}
 
-            <tr>
-                <th>Original Text</th>
-                <td>{{ analysis.text }}</td>
-            </tr>
+<section class="results-section">
 
-            <tr>
-                <th>Date Entered</th>
-                <td>{{ analysis.date_entered }}</td>
-            </tr>
+    <div class="results-heading">
 
-        </tbody>
-    </table>
+        <div>
+            <span class="eyebrow">ANALYSIS REPORT</span>
 
-    <h2>Analysis Metrics</h2>
+            <h1>Your text insights.</h1>
 
-    <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Metric</th>
-                <th>Value</th>
-            </tr>
-        </thead>
+            <p>Your analysis has been completed successfully.</p>
+        </div>
 
-        <tbody>
-            <tr>
-                <td>Word Count</td>
-                <td>{{ analysis.words }}</td>
-            </tr>
+        <div class="success-badge">
+            <span></span>
+            Analysis Complete
+        </div>
 
-            <tr>
-                <td>Characters including spaces</td>
-                <td>{{ analysis.num_of_char_and_space }}</td>
-            </tr>
+    </div>
 
-            <tr>
-                <td>Characters without spaces</td>
-                <td>{{ analysis.num_of_char }}</td>
-            </tr>
 
-            <tr>
-                <td>Number of lines</td>
-                <td>{{ analysis.num_of_lines }}</td>
-            </tr>
+    <div class="report-meta">
 
-            <tr>
-                <td>Number of sentences</td>
-                <td>{{ analysis.num_of_sentence }}</td>
-            </tr>
+        <div>
+            <span>REPORT ID</span>
+            <strong>#{{ analysis.id }}</strong>
+        </div>
 
-            <tr>
-                <td>Five common words</td>
-                <td>
-                    {% for i, j in analysis.five_common_words %}
-                        {{ i}} ({{ j }})<br>
-                    {% endfor %}
-                </td>
-            </tr>
+        <div>
+            <span>DATE CREATED</span>
+            <strong>{{ analysis.date_entered }}</strong>
+        </div>
 
-            <tr>
-                <td>Average word length</td>
-                <td>{{ analysis.average_length }}</td>
-            </tr>
-        </tbody>
-    </table>
+    </div>
 
-    <br>
 
-    <a href="/">Back to Home</a>
+    <div class="metrics-heading">
+        <h2>Text Statistics</h2>
+        <p>A detailed breakdown of your content.</p>
+    </div>
 
-</body>
-</html>
+
+    <div class="metrics-grid">
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <span class="metric-icon metric-blue">W</span>
+                <span class="metric-category">CONTENT</span>
+            </div>
+
+            <span class="metric-name">Total Words</span>
+            <strong>{{ analysis.words }}</strong>
+        </div>
+
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <span class="metric-icon metric-purple">C</span>
+                <span class="metric-category">LENGTH</span>
+            </div>
+
+            <span class="metric-name">Characters</span>
+            <strong>{{ analysis.num_of_char }}</strong>
+        </div>
+
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <span class="metric-icon metric-green">S</span>
+                <span class="metric-category">LENGTH</span>
+            </div>
+
+            <span class="metric-name">Characters with Spaces</span>
+            <strong>{{ analysis.num_of_char_and_space }}</strong>
+        </div>
+
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <span class="metric-icon metric-orange">L</span>
+                <span class="metric-category">STRUCTURE</span>
+            </div>
+
+            <span class="metric-name">Total Lines</span>
+            <strong>{{ analysis.num_of_lines }}</strong>
+        </div>
+
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <span class="metric-icon metric-pink">S</span>
+                <span class="metric-category">STRUCTURE</span>
+            </div>
+
+            <span class="metric-name">Sentences</span>
+            <strong>{{ analysis.num_of_sentence }}</strong>
+        </div>
+
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <span class="metric-icon metric-yellow">A</span>
+                <span class="metric-category">AVERAGE</span>
+            </div>
+
+            <span class="metric-name">Average Word Length</span>
+            <strong>{{ "%.2f"|format(analysis.average_length) }}</strong>
+        </div>
+
+    </div>
+
+
+    <div class="result-bottom-grid">
+
+        <div class="result-panel">
+
+            <div class="panel-heading">
+                <h2>Most Common Words</h2>
+                <span>TOP 5</span>
+            </div>
+
+            <div class="common-word-list">
+
+                {% for word, count in analysis.five_common_words %}
+
+                    <div class="common-word-row">
+
+                        <div class="word-name">
+                            <span class="word-rank">
+                                {{ loop.index }}
+                            </span>
+
+                            <strong>{{ word }}</strong>
+                        </div>
+
+                        <span class="word-count">
+                            {{ count }} times
+                        </span>
+
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No common words found.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <div class="result-panel">
+
+            <div class="panel-heading">
+                <h2>Original Text</h2>
+                <span>PREVIEW</span>
+            </div>
+
+            <div class="text-preview">
+                {{ analysis.text }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="results-actions">
+
+        <a href="{{ url_for('home') }}"
+           class="btn btn-light">
+            ← Back to Home
+        </a>
+
+        <a href="{{ url_for('enter_text') }}"
+           class="btn btn-primary">
+            Analyze Another Text →
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

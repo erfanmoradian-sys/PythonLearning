@@ -1,38 +1,105 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload File</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Upload File</h1>
+{% block title %}Upload File — Textly{% endblock %}
+
+{% block content %}
+
+<section class="tool-section">
+
+    <div class="tool-heading">
+
+        <span class="eyebrow">FILE ANALYZER</span>
+
+        <h1>Upload your document.</h1>
+
+        <p>
+            Select a text file and let Textly
+            extract useful information.
+        </p>
+
+    </div>
+
+
+    <div class="tool-card">
+
         {% if error %}
-            <p>{{ error }}</p>
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
         {% endif %}
-    <form action="/uploader" method="POST" enctype="multipart/form-data">
 
-        <label for="file">Choose a file:</label>
-        <br><br>
+        <form action="{{ url_for('upload_file') }}"
+              method="POST"
+              enctype="multipart/form-data">
 
-        <input
-            type="file"
-            id="file"
-            name="file"
-            accept=".txt"
-            required
-        >
+            <div class="upload-box">
 
-        <br><br>
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 16V4M8 8L12 4L16 8M4 16V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V16"
+                              stroke="currentColor"
+                              stroke-width="1.8"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"/>
+                    </svg>
+                </div>
 
-        <button type="submit">Analyze</button>
+                <h2>Choose a file to upload</h2>
 
-    </form>
+                <p>
+                    Select a .txt file from your computer.
+                </p>
 
-    <br>
-    <a href="/">Back to Home</a>
+                <label for="file" class="btn btn-light">
+                    Browse Files
+                </label>
 
-</body>
-</html>
+                <input
+                    type="file"
+                    name="file"
+                    id="file"
+                    class="file-input"
+                    accept=".txt,text/plain"
+                    required
+                >
+
+                <p id="file-name" class="selected-file">
+                    No file selected
+                </p>
+
+            </div>
+
+
+            <div class="tool-footer">
+
+                <span class="privacy-note">
+                    Supported format: TXT
+                </span>
+
+                <button type="submit"
+                        class="btn btn-primary btn-lg">
+                    Upload & Analyze →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<script>
+    const fileInput = document.getElementById("file");
+    const fileName = document.getElementById("file-name");
+
+    fileInput.addEventListener("change", function () {
+        fileName.textContent = this.files.length
+            ? this.files[0].name
+            : "No file selected";
+    });
+</script>
+
+{% endblock %}

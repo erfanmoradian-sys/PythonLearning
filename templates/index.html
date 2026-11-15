@@ -1,34 +1,259 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Text Analyzer</title>
-</head>
 
-<body>
+{% extends "base.html" %}
 
-    <h1>Text Analyzer</h1>
+{% block title %}Textly — Smart Text Analyzer{% endblock %}
 
-    <a href="{{ url_for('enter_text') }}">
-        <button type="button">Enter Text</button>
+{% block content %}
+
+<section class="hero-section">
+
+    <div class="hero-content">
+
+        <div class="hero-badge">
+            <span class="status-dot"></span>
+            YOUR SMART TEXT ANALYSIS TOOL
+        </div>
+
+        <h1>
+            Turn your words into
+            <span>meaningful insights.</span>
+        </h1>
+
+        <p class="hero-description">
+            Analyze your text, uncover useful statistics,
+            and understand your content better with
+            a simple and powerful tool.
+        </p>
+
+        <div class="hero-actions">
+
+            <a href="{{ url_for('enter_text') }}"
+               class="btn btn-primary btn-lg">
+                Start Analyzing
+                <span>→</span>
+            </a>
+
+            <a href="#features" class="btn btn-light btn-lg">
+                Explore Features
+            </a>
+
+        </div>
+
+        <div class="hero-trust">
+            <span class="trust-icon">✓</span>
+            Simple. Fast. Insightful.
+        </div>
+
+    </div>
+
+
+    <div class="hero-visual">
+
+        <div class="visual-glow"></div>
+
+        <div class="preview-card">
+
+            <div class="preview-header">
+                <div class="window-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <span>Text Overview</span>
+            </div>
+
+            <div class="preview-body">
+
+                <div class="preview-label">
+                    ANALYSIS SUMMARY
+                </div>
+
+                <h3>Your text at a glance.</h3>
+
+                <p class="preview-description">
+                    Discover the important details
+                    hidden in your words.
+                </p>
+
+                <div class="preview-metrics">
+
+                    <div class="preview-metric">
+                        <span>Words</span>
+                        <strong>1,248</strong>
+                        <small>Word count</small>
+                    </div>
+
+                    <div class="preview-metric">
+                        <span>Characters</span>
+                        <strong>7,892</strong>
+                        <small>Total characters</small>
+                    </div>
+
+                </div>
+
+                <div class="preview-chart">
+
+                    <div class="chart-heading">
+                        <span>Content overview</span>
+                        <span class="chart-period">Sample</span>
+                    </div>
+
+                    <div class="chart-bars">
+                        <span style="height: 35%"></span>
+                        <span style="height: 60%"></span>
+                        <span style="height: 45%"></span>
+                        <span style="height: 80%"></span>
+                        <span style="height: 55%"></span>
+                        <span style="height: 95%"></span>
+                        <span style="height: 70%"></span>
+                        <span style="height: 48%"></span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="floating-card">
+            <span class="floating-icon">✦</span>
+            <div>
+                <strong>Smart Insights</strong>
+                <small>Analyze your content</small>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="features-section" id="features">
+
+    <div class="section-heading">
+
+        <span class="eyebrow">WHAT YOU CAN DO</span>
+
+        <h2>Everything you need to analyze text.</h2>
+
+        <p>
+            Three simple ways to get more value
+            from your written content.
+        </p>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+
+            <div class="feature-icon icon-blue">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 20H21M16.5 3.5A2.12 2.12 0 0 1 19.5 6.5L8 18L4 19L5 15L16.5 3.5Z"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h3>Enter Your Text</h3>
+
+            <p>
+                Write or paste your content and
+                instantly discover its key statistics.
+            </p>
+
+            <a href="{{ url_for('enter_text') }}"
+               class="feature-link">
+                Analyze text <span>→</span>
+            </a>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon icon-purple">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4M8 8L12 4L16 8M4 16V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V16"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h3>Upload a File</h3>
+
+            <p>
+                Upload a text file and let Textly
+                analyze its content for you.
+            </p>
+
+            <a href="{{ url_for('upload_file') }}"
+               class="feature-link">
+                Upload file <span>→</span>
+            </a>
+
+        </div>
+
+
+        <div class="feature-card">
+
+            <div class="feature-icon icon-green">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 19V5M4 19H21M8 15V11M12 15V7M16 15V9M20 15V4"
+                          stroke="currentColor"
+                          stroke-width="1.7"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h3>View Your History</h3>
+
+            <p>
+                Keep track of your previous analyses
+                and revisit your results anytime.
+            </p>
+
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('history') }}"
+                   class="feature-link">
+                    View history <span>→</span>
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}"
+                   class="feature-link">
+                    Log in to continue <span>→</span>
+                </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="cta-section">
+
+    <div>
+        <span class="eyebrow">READY TO GET STARTED?</span>
+
+        <h2>Your next analysis starts here.</h2>
+
+        <p>Turn your text into useful information.</p>
+    </div>
+
+    <a href="{{ url_for('enter_text') }}"
+       class="btn btn-white btn-lg">
+        Analyze Your Text →
     </a>
 
-    <a href="{{ url_for('upload_file') }}">
-        <button type="button">Upload File</button>
-    </a>
+</section>
 
-    <a href="{{ url_for('history') }}">
-        <button type="button">Show History</button>
-    </a>
-
-    <br><br>
-    {% if current_user.is_authenticated %}
-        <h1>{{ current_user.username }}</h1>
-        <p class="bottom"><a href="{{ url_for('logout') }}">Logout</a></p>
-    {% else %}
-        <p class="bottom"><a href="{{ url_for('login') }}">Login</a></p>
-        <p class="bottom"><a href="{{ url_for('register') }}">register</a></p>
-    {% endif %}
-</body>
-</html>
+{% endblock %}

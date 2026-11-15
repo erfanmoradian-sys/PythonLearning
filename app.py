@@ -2,10 +2,8 @@ from flask import Flask, request, render_template, redirect, url_for, flash
 from text_analysis_utils import analyze, normalize_words, word_counter, char_cuonter, no_space_char_counter, line_counter
 from text_analysis_utils import sentence_counter
 from werkzeug.utils import secure_filename
-from model import Analysis, Session, User
-from flask_wtf import FlaskForm
+from model import Analysis, User, db
 from forms import Registration_Form, Login_Form
-from werkzeug.security import generate_password_hash
 from sqlalchemy import select
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager, login_user, current_user, logout_user, login_required
@@ -16,6 +14,9 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///Text_Analyzer.db"
+
+db.init_app(app)
 
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
@@ -23,8 +24,7 @@ login_manager.login_view = 'login'
 
 @login_manager.user_loader
 def load_user(user_id):
-    with Session() as session:
-        return session.get(User, int(user_id))
+    return db.session.get(User, int(user_id))
 
 
 
@@ -43,19 +43,19 @@ def enter_text():
         if raw_text and raw_text.strip():
             cleaned_text = normalize_words(raw_text)
             result = analyze(raw_text, cleaned_text)
-            with Session.begin() as session:
-                analysis = Analysis(
-                    text = raw_text,
-                    words = result["words"],
-                    num_of_char = result["characters_without_spaces"],
-                    num_of_char_and_space = result["characters_with_spaces"],
-                    num_of_lines = result["lines"],
-                    num_of_sentence = result["sentences"],
-                    five_common_words = result["five_common_words"],
-                    average_length = result["average_length"],
-                    user_id=current_user.id
-                )
-                session.add(analysis)
+            analysis = Analysis(
+                text = raw_text,
+                words = result["words"],
+                num_of_char = result["characters_without_spaces"],
+                num_of_char_and_space = result["characters_with_spaces"],
+                num_of_lines = result["lines"],
+                num_of_sentence = result["sentences"],
+                five_common_words = result["five_common_words"],
+                average_length = result["average_length"],
+                user_id=current_user.id
+            )
+            db.session.add(analysis)
+            db.session.commit()
             return render_template('result.html', analysis=analysis )
         else:
             return render_template('entertext.html', error = "Text is empty.")
@@ -74,19 +74,19 @@ def upload_file():
             if raw_text and raw_text.strip():
                 cleaned_text = normalize_words(raw_text)
                 result = analyze(raw_text, cleaned_text)
-                with Session.begin() as session:
-                    analysis = Analysis(
-                        text = raw_text,
-                        words = result["words"],
-                        num_of_char = result["characters_without_spaces"],
-                        num_of_char_and_space = result["characters_with_spaces"],
-                        num_of_lines = result["lines"],
-                        num_of_sentence = result["sentences"],
-                        five_common_words = result["five_common_words"],
-                        average_length = result["average_length"],
-                        user_id = current_user.id
-                    )
-                    session.add(analysis)
+                analysis = Analysis(
+                    text = raw_text,
+                    words = result["words"],
+                    num_of_char = result["characters_without_spaces"],
+                    num_of_char_and_space = result["characters_with_spaces"],
+                    num_of_lines = result["lines"],
+                    num_of_sentence = result["sentences"],
+                    five_common_words = result["five_common_words"],
+                    average_length = result["average_length"],
+                    user_id = current_user.id
+                )
+                db.session.add(analysis)
+                db.session.commit()
                 return render_template('result.html', analysis=analysis)
             else:
                 return render_template('uploader.html', error = "The file was empty, upload another file.")  
@@ -97,8 +97,7 @@ def upload_file():
 @app.route('/history', methods = ['GET'])
 @login_required
 def history():
-    with Session() as session:
-        result = session.scalars(select(Analysis).where(Analysis.user_id==current_user.id)).all()
+    result = db.session.scalars(select(Analysis).where(Analysis.user_id==current_user.id)).all()
     return render_template('history.html', analysis=result)
 
 @app.route("/register", methods = ['POST', 'GET'])
@@ -114,19 +113,18 @@ def register():
             email = form.email.data
             password = form.password.data
             
-            with Session() as session:
-                existing_email = session.scalar(select(User).where(User.email == email))
-                existing_username = session.scalar(select(User).where(User.username == username))
-                if existing_email:
-                    form.email.errors.append("Email already exists.")
-                if existing_username:
-                    form.username.errors.append("Username already exists")
-                if existing_email or existing_username: 
-                    return render_template('register.html', form = form)
-                hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
-                user = User(username=username, email=email, password=hashed_password)
-                session.add(user)
-                session.commit()
+            existing_email = db.session.scalar(select(User).where(User.email == email))
+            existing_username = db.session.scalar(select(User).where(User.username == username))
+            if existing_email:
+                form.email.errors.append("Email already exists.")
+            if existing_username:
+                form.username.errors.append("Username already exists")
+            if existing_email or existing_username: 
+                return render_template('register.html', form = form)
+            hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
+            user = User(username=username, email=email, password=hashed_password)
+            db.session.add(user)
+            db.session.commit()
             
             flash(f"Account created for {username}. Login to your account", "success")
             return redirect(url_for("login"))
@@ -144,18 +142,17 @@ def login():
         return render_template('login.html', form = form)
     else:
         if form.validate_on_submit():
-            with Session() as session:
-                stmt = select(User).where(User.email==form.email.data)
-                user = session.execute(stmt).scalar_one_or_none()
-                if user and bcrypt.check_password_hash(user.password, form.password.data):
-                    login_user(user)
-                    next_page = request.args.get('next')
-                    if next_page:
-                        return redirect(next_page)
-                    else:
-                        return redirect(url_for("home"))
+            stmt = select(User).where(User.email==form.email.data)
+            user = db.session.execute(stmt).scalar_one_or_none()
+            if user and bcrypt.check_password_hash(user.password, form.password.data):
+                login_user(user)
+                next_page = request.args.get('next')
+                if next_page:
+                    return redirect(next_page)
                 else:
-                    flash(f"Login unsuccessful, check email and password.", 'error')
+                    return redirect(url_for("home"))
+            else:
+                flash(f"Login unsuccessful, check email and password.", 'error')
         return render_template('login.html', form = form)
 
 @app.route("/logout")
@@ -165,4 +162,6 @@ def logout():
 
 
 if __name__ == "__main__":
+    with app.app_context():
+        db.create_all()
     app.run(debug=True)

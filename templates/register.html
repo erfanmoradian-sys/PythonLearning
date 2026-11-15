@@ -1,81 +1,111 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Register</title>
-</head>
-<body>
-    {% if success %}
-        <p>{{ success }}</p>
-    {% endif %}
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-            {% for category, message in messages %}
-                <div class="{{ category }}">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-    {% endwith %}
 
-    <h1>Create an Account</h1>
+{% extends "base.html" %}
 
-    <form method="POST">
-        {{ form.hidden_tag() }}
+{% block title %}Create Account — Textly{% endblock %}
 
-        <label for="username">Username:</label>
-        <input
-            type="text"
-            id="username"
-            name="username"
-            required
-            
-        >
-        {% for error in form.username.errors %}
-            <p class="error">{{ error }}</p>
-        {% endfor %}
-        
-        <br><br>
+{% block content %}
 
-        <label for="email">Email:</label>
-        <input
-            type="email"
-            id="email"
-            name="email"
-            required
-        >
-        {% for error in form.email.errors %}
-            <p class="error">{{ error }}</p>
-        {% endfor %}
-        <br><br>
+<section class="auth-section">
 
-        <label for="password">Password:</label>
-        <input
-            type="password"
-            id="password"
-            name="password"
-            required
-        >
-        {% for error in form.password.errors %}
-            <p class="error">{{ error }}</p>
-        {% endfor %}
-        <br><br>
+    <div class="auth-card">
 
-        <label for="confirm_password">Confirm Password:</label>
-        <input
-            type="password"
-            id="confirm_password"
-            name="confirm_password"
-            required
-        >
-        {% for error in form.confirm_password.errors %}
-            <p class="error">{{ error }}</p>
-        {% endfor %}
+        <div class="auth-top-icon">✦</div>
 
-        <button type="submit">Register</button>
+        <div class="auth-heading">
+            <h1>Create your account</h1>
+            <p>Get started with your personal text analyzer.</p>
+        </div>
 
-    </form>
-    <p class="bottom">Already have an account? <a href="{{ url_for('login') }}">Login here</a></p>
+        <form method="POST">
 
-</body>
-</html>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+
+                {{ form.username.label }}
+
+                {{ form.username(
+                    class="form-control",
+                    placeholder="Choose a username"
+                ) }}
+
+                {% for error in form.username.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                {{ form.email.label }}
+
+                {{ form.email(
+                    class="form-control",
+                    placeholder="name@example.com"
+                ) }}
+
+                {% for error in form.email.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                {{ form.password.label }}
+
+                {{ form.password(
+                    class="form-control",
+                    placeholder="Create a password"
+                ) }}
+
+                {% for error in form.password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="form-group">
+
+                {{ form.confirm_password.label }}
+
+                {{ form.confirm_password(
+                    class="form-control",
+                    placeholder="Confirm your password"
+                ) }}
+
+                {% for error in form.confirm_password.errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+
+            </div>
+
+
+            <div class="auth-submit">
+                {{ form.submit(
+                    class="btn btn-primary btn-full",
+                    value="Create Account"
+                ) }}
+            </div>
+
+        </form>
+
+        <div class="auth-divider">
+            <span>Already a member?</span>
+        </div>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">
+                Log in
+            </a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

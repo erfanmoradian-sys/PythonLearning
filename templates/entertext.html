@@ -1,38 +1,81 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enter Text</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Enter Text</h1>
-    {% if error %}
-        <p>{{ error }}</p>
-    {% endif %}
+{% block title %}Analyze Text — Textly{% endblock %}
 
-    <form action="/entertext" method="POST">
-        <label for="raw_text">Paste your text here:</label>
-        <br><br>
+{% block content %}
 
-        <textarea
-            id="raw_text"
-            name="raw_text"
-            rows="12"
-            cols="60"
-            placeholder="Type or paste your text here..."
-            required
-        ></textarea>
+<section class="tool-section">
 
-        <br><br>
+    <div class="tool-heading">
 
-        <button type="submit">Analyze</button>
-    </form>
+        <span class="eyebrow">TEXT ANALYZER</span>
 
-    <br>
-    <a href="/">Back to Home</a>
+        <h1>Analyze your text.</h1>
 
-</body>
-</html>
+        <p>
+            Paste your content below and discover
+            detailed insights in seconds.
+        </p>
+
+    </div>
+
+
+    <div class="tool-card">
+
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form action="{{ url_for('enter_text') }}"
+              method="POST">
+
+            <div class="tool-card-heading">
+
+                <div>
+                    <h2>Enter your content</h2>
+                    <p>Paste or type your text in the editor.</p>
+                </div>
+
+                <span class="editor-badge">
+                    TEXT INPUT
+                </span>
+
+            </div>
+
+
+            <label for="raw_text" class="editor-label">
+                Your text
+            </label>
+
+            <textarea
+                id="raw_text"
+                name="raw_text"
+                class="form-control text-editor"
+                placeholder="Start typing or paste your text here..."
+                required
+            ></textarea>
+
+
+            <div class="tool-footer">
+
+                <span class="privacy-note">
+                    Your analysis is saved to your account.
+                </span>
+
+                <button type="submit"
+                        class="btn btn-primary btn-lg">
+                    Analyze Text →
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

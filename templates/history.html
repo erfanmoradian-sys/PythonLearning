@@ -1,110 +1,134 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analysis History</title>
-</head>
-<body>
 
-    <h1>Analysis History</h1>
-    <p>Here you can see your previously analyzed texts.</p>
+{% extends "base.html" %}
+
+{% block title %}My History — Textly{% endblock %}
+
+{% block content %}
+
+<section class="history-section">
+
+    <div class="history-heading">
+
+        <div>
+            <span class="eyebrow">YOUR WORKSPACE</span>
+
+            <h1>Analysis History</h1>
+
+            <p>
+                All your previous text analyses in one place.
+            </p>
+        </div>
+
+        <a href="{{ url_for('enter_text') }}"
+           class="btn btn-primary">
+            + New Analysis
+        </a>
+
+    </div>
+
 
     {% if analysis %}
-        {% for i in analysis %}
 
-            <h2>Analysis ID: {{ i.id }}</h2>
+        <div class="history-summary">
+            <span>Total Analyses</span>
+            <strong>{{ analysis|length }}</strong>
+        </div>
 
-            <h3>Analysis Information</h3>
 
-            <table border="1" cellpadding="8">
-                <tbody>
-                    <tr>
-                        <th>Analysis ID</th>
-                        <td>{{ i.id }}</td>
-                    </tr>
+        <div class="history-list">
 
-                    <tr>
-                        <th>Original Text</th>
-                        <td>
-                            {{ i.text[:100] }}
-                            {% if i.text|length > 100 %}
-                                ...
-                            {% endif %}
-                        </td>
-                    </tr>
-                    <tr>
-                        <th>Time Entered</th>
-                        <td>{{ i.date_entered }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            {% for item in analysis %}
 
-            <h3>Analysis Metrics</h3>
+                <article class="history-item">
 
-            <table border="1" cellpadding="8">
-                <thead>
-                    <tr>
-                        <th>Metric</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
+                    <div class="history-item-top">
 
-                <tbody>
-                    <tr>
-                        <td>Word Count</td>
-                        <td>{{ i.words }}</td>
-                    </tr>
+                        <div class="history-document-icon">
+                            TXT
+                        </div>
 
-                    <tr>
-                        <td>Characters including spaces</td>
-                        <td>{{ i.num_of_char_and_space }}</td>
-                    </tr>
+                        <div class="history-item-info">
 
-                    <tr>
-                        <td>Characters without spaces</td>
-                        <td>{{ i.num_of_char }}</td>
-                    </tr>
+                            <h2>Analysis #{{ item.id }}</h2>
 
-                    <tr>
-                        <td>Number of lines</td>
-                        <td>{{ i.num_of_lines }}</td>
-                    </tr>
+                            <span>
+                                {{ item.date_entered }}
+                            </span>
 
-                    <tr>
-                        <td>Number of sentences</td>
-                        <td>{{ i.num_of_sentence }}</td>
-                    </tr>
+                        </div>
 
-                    <tr>
-                        <td>Five common words</td>
-                        <td>
-                            {% for i, j in i.five_common_words %}
-                                {{ i }} ({{ j }})<br>
-                            {% endfor %}
-                        </td>
-                    </tr>
+                        <span class="history-status">
+                            Completed
+                        </span>
 
-                    <tr>
-                        <td>Average word length</td>
-                        <td>{{ i.average_length }}</td>
-                    </tr>
-                </tbody>
-            </table>
+                    </div>
 
-            <br>
-            <hr>
-            <br>
 
-        {% endfor %}
+                    <div class="history-preview">
+                        {{ item.text[:200] }}
+
+                        {% if item.text|length > 200 %}
+                            ...
+                        {% endif %}
+                    </div>
+
+
+                    <div class="history-item-footer">
+
+                        <div class="history-numbers">
+
+                            <span>
+                                <strong>{{ item.words }}</strong>
+                                Words
+                            </span>
+
+                            <span>
+                                <strong>{{ item.num_of_char }}</strong>
+                                Characters
+                            </span>
+
+                            <span>
+                                <strong>{{ item.num_of_sentence }}</strong>
+                                Sentences
+                            </span>
+
+                        </div>
+
+                        <span class="history-id">
+                            ID: #{{ item.id }}
+                        </span>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
 
     {% else %}
-        <p>No analysis history found.</p>
+
+        <div class="empty-history">
+
+            <div class="empty-history-icon">↗</div>
+
+            <h2>No analyses yet</h2>
+
+            <p>
+                Your previous analyses will appear here
+                once you start using Textly.
+            </p>
+
+            <a href="{{ url_for('enter_text') }}"
+               class="btn btn-primary">
+                Create Your First Analysis
+            </a>
+
+        </div>
+
     {% endif %}
 
-    <br>
+</section>
 
-    <a href="/">Back to Home</a>
-
-</body>
-</html>
+{% endblock %}

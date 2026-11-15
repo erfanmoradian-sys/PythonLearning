@@ -1,14 +1,12 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, Text, DateTime, Float, JSON, create_engine, ForeignKey
-from sqlalchemy.orm import declarative_base,Mapped, mapped_column, sessionmaker
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import Column, Integer, String, Text, DateTime, Float, JSON, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column
 from flask_login import UserMixin
 
-Base = declarative_base()
+db = SQLAlchemy()
 
-
-engine = create_engine("sqlite:///Text_Analyzer.db")
-
-class Analysis(Base):
+class Analysis(db.Model):
     __tablename__ = "analysis"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     text: Mapped[str] = mapped_column(Text, nullable = False)
@@ -20,18 +18,14 @@ class Analysis(Base):
     num_of_sentence: Mapped[int] = mapped_column(Integer, nullable=False)
     five_common_words: Mapped[list] = mapped_column(JSON)
     average_length: Mapped[Float] = mapped_column(Float)
-    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable = True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable = False)
 
-class User(Base, UserMixin):
+class User(db.Model, UserMixin):
     __tablename__ = "user"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, nullable = False)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable = False )
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable = False)
     password: Mapped[str] = mapped_column(String(255), nullable = False)
     
-
-Base.metadata.create_all(engine)
-
-Session = sessionmaker(bind=engine, expire_on_commit=False)
 
 
