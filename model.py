@@ -3,8 +3,8 @@ from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import Column, Integer, String, Text, DateTime, Float, JSON, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
 from flask_login import UserMixin
+from extensions import db
 
-db = SQLAlchemy()
 
 class Analysis(db.Model):
     __tablename__ = "analysis"

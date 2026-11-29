@@ -1,3 +1,8 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from flask import Flask, request, render_template, redirect, url_for, flash
 from text_analysis_utils import analyze, normalize_words, word_counter, char_cuonter, no_space_char_counter, line_counter
 from text_analysis_utils import sentence_counter
@@ -7,16 +12,19 @@ from forms import Registration_Form, Login_Form
 from sqlalchemy import select
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager, login_user, current_user, logout_user, login_required
-import os
-from dotenv import load_dotenv
+from extensions import db, alembic
+from config import Config
 
-load_dotenv()
 
-app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ['SECRET_KEY']
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///Text_Analyzer.db"
 
-db.init_app(app)
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+    db.init_app(app)
+    alembic.init_app(app)
+    return app
+
+app = create_app()
 
 bcrypt = Bcrypt(app)
 login_manager = LoginManager(app)
@@ -162,6 +170,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
