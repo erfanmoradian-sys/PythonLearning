@@ -7,21 +7,25 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
   db:
     image: postgres:18
     environment:
-      POSTGRES_DB:  text_analyzer
-      POSTGRES_USER: postgres
+      POSTGRES_DB:  ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - mydb:/var/lib/postgresql/data
+      - mydb:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 5s
       timeout: 5s
       retries: 3
+    restart: unless-stopped
   nginx:
     image: nginx:stable
+    depends_on:
+      - web
     ports:
     - "80:80"
     - "443:443"

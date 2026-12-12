@@ -1,10 +1,10 @@
 *.db
 tempCodeRunnerFile.py
-.env
 .venv-linux/
 .vscode/
 instance/
 __pycache__/
 test_connection.py
+.env
 .git/
-.gitignore
+*.py[cod]
